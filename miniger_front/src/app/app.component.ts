@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Recurso } from './models/recurso.model';
+import { RecursoService } from './services/recurso.service';
 
 @Component({
   selector: 'app-root',
@@ -9,14 +10,13 @@ import { Recurso } from './models/recurso.model';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = 'Cadastro de Recursos';
 
-  // Lista reativa de recursos utilizando Signals
   recursos = signal<Recurso[]>([]);
-
-  // Formulário reativo
   recursoForm: FormGroup;
+
+  private recursoService = inject(RecursoService);
 
   constructor(private fb: FormBuilder) {
     // Inicialização do formulário com validações
@@ -27,9 +27,22 @@ export class AppComponent {
     });
   }
 
-  /**
-   * Método responsável por adicionar um novo recurso na lista.
-   */
+  ngOnInit(): void {
+    this.carregarRecursos();
+  }
+
+  carregarRecursos(): void {
+    this.recursoService.getRecursos().subscribe({
+      next: (dados) => {
+        // Atualiza o Signal com a lista vinda do backend
+        this.recursos.set(dados);
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar recursos:', erro);
+      }
+    });
+  }
+
   onSubmit(): void {
     if (this.recursoForm.valid) {
       // Capturando os dados do formulário
@@ -39,11 +52,16 @@ export class AppComponent {
         categoria: this.recursoForm.value.categoria
       };
 
-      // Atualizando o Signal com o novo recurso inserido no início da lista
-      this.recursos.update(lista => [novoRecurso, ...lista]);
-
-      // Limpando o formulário após o envio
-      this.recursoForm.reset();
+      this.recursoService.addRecurso(novoRecurso).subscribe({
+        next: () => {
+          this.carregarRecursos();
+          this.recursoForm.reset();
+        },
+        error: (erro) => {
+          console.error('Erro ao salvar o recurso:', erro);
+          alert('Não foi possível salvar o recurso. Tente novamente mais tarde.');
+        }
+      });
     }
   }
 }

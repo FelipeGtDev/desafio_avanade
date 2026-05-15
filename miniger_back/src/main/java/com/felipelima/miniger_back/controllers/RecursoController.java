@@ -4,16 +4,13 @@ import com.felipelima.miniger_back.mapper.RecursoMapper;
 import com.felipelima.miniger_back.models.Recurso;
 import com.felipelima.miniger_back.models.records.RecursoInput;
 import com.felipelima.miniger_back.services.IRecursoService;
-import com.felipelima.miniger_back.services.RecursoService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:4200") // Permite o acesso do front-end em Angular
 public class RecursoController {
 
     private final IRecursoService recursoService;
